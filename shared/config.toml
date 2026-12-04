@@ -65,6 +65,10 @@ key_template = "{prefix}{date}_{flight}_{from}-{to}"
 # Legs per link. Smaller links paste more reliably on a phone.
 batch_size = 15
 
+# Log deadhead legs as Positioning entries (flight_types.deadhead).
+# false leaves them out.
+include_deadheads = true
+
 # Put the tail number on deadhead legs too (usually not your aircraft).
 tail_on_deadheads = false
 

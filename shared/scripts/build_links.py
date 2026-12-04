@@ -389,7 +389,9 @@ def build_entity(leg, cfg, airports, clock, warnings):
     # The key uses the number without the prefix, so switching the prefix on
     # or off later updates legs instead of making copies.
     key_flight = flight_no
-    if flight_no and imp.get("flight_number_prefix"):
+    # Only plain numbers get the prefix; a number that already has an airline
+    # code (a deadhead on UA3474) keeps it.
+    if flight_no[:1].isdigit() and imp.get("flight_number_prefix"):
         flight_no = f"{imp['flight_number_prefix']}{flight_no}"
 
     ap_cfg = cfg.get("airports", {})
@@ -618,6 +620,7 @@ def main():
     warnings = []
     airports = Airports(AIRPORTS_CSV)
     built = []
+    skipped_dh = 0
     base_times = cfg.get("import", {}).get("input_times", "local")
     for file_no, path in enumerate(args.input):
         rows, kind, times_override = load_rows(path, args.delimiter)
@@ -653,12 +656,20 @@ def main():
         # Each file gets its own clock: the after-midnight check compares a leg
         # with the one before it in the same file.
         clock = Clock(cfg, airports, warnings)
+        dh_type = int(cfg.get("flight_types", {}).get("deadhead", 1))
+        keep_dh = cfg.get("import", {}).get("include_deadheads", True)
         for leg in legs:
             e, times, sort_key = build_entity(leg, cfg, airports, clock, warnings)
+            if not keep_dh and e.get("flight_type") == dh_type:
+                skipped_dh += 1
+                continue
             built.append((e, times, sort_key, file_no))
     cfg["import"]["input_times"] = base_times
     if args.show_mapping:
         return
+    if skipped_dh:
+        warnings.append(f"{skipped_dh} deadhead leg{'s' if skipped_dh != 1 else ''} left out "
+                        "(include_deadheads = false).")
 
     # The same leg in two files (a trip downloaded twice, or a trip file plus a
     # monthly file): keep the copy with the most filled in, or the later file.

@@ -11,6 +11,7 @@
     myName: "",
     nameStyle: "name",          // name | name_id | id | none
     includeFAs: true,
+    includeDeadheads: true,     // deadhead legs as Positioning entries
     scheduledBlock: true,       // block -> LogTen Scheduled Total Time
     flightPrefix: "OO",         // SkyWest's airline code; "" for numbers only
     creditField: "",            // "" or flight_customTimeN
@@ -22,7 +23,7 @@
   };
   function extend(a, b) { var o = {}; Object.keys(a).forEach(function (k) { o[k] = a[k]; }); Object.keys(b).forEach(function (k) { o[k] = b[k]; }); return o; }
   var PRESETS = {
-    skywest: extend(BASE, { flightPrefix: "OO", timeMode: "local", aircraftTypes: DEFAULT_TYPES }),
+    skywest: extend(BASE, { flightPrefix: "OO", timeMode: "local", aircraftTypes: DEFAULT_TYPES, includeDeadheads: false }),
     generic: extend(BASE, { flightPrefix: "", timeMode: "auto", aircraftTypes: "" })
   };
   var DEFAULTS = PRESETS.skywest;
@@ -190,7 +191,7 @@
     var vals = rows.slice(1).map(function (r) { return String(r[col.depart] || "").trim(); }).filter(Boolean);
     return vals.length > 0 && vals.every(function (v) { return /z$/i.test(v); });
   }
-  function truthy(v) { return /^(y|yes|true|1|x|dh|deadhead)$/i.test(String(v || "").trim()); }
+  function truthy(v) { return /^(y|yes|true|1|x|f|dh|dhd|deadhead)$/i.test(String(v || "").trim()); }
 
   // ------------------------------------------------------------ crew
   function splitPeople(cell) {
@@ -265,7 +266,7 @@
     if (s.timeMode === "auto") notes.push(where + cap("times read as " + (zuluIn ? "Zulu" : "local") + ". Change Times if that's wrong."));
 
     // The after-midnight check compares each leg with the one before it in the same file.
-    var legs = [], prevArrUtc = null, prevArrWall = null;
+    var legs = [], prevArrUtc = null, prevArrWall = null, skippedDh = 0;
     rows.slice(1).forEach(function (r) {
       var rawFlight = get(r, "flight").replace(/^\*+/, "");
       var dh = truthy(get(r, "deadhead")) || /^DH\b/i.test(rawFlight);
@@ -320,6 +321,7 @@
           : (opts3[0] >= dep ? opts3[0] : opts3[1]);
       }
       prevArrUtc = arrUtc; prevArrWall = utc ? null : arr;
+      if (dh && !s.includeDeadheads) { skippedDh++; return; }
 
       var from = apF ? apF.icao : fromRaw, to = apT ? apT.icao : toRaw;
       var date = fmtDate(dep);
@@ -363,6 +365,7 @@
       e.flight_key = date + "_" + (keyFlight || (dh ? "DH" : "FLT")) + "_" + from + "-" + to;
       legs.push({ e: e, dep: dep, arr: arr, depUtc: depUtc, arrUtc: arrUtc, utc: utc, crew: crewShown, pairing: pairing, deadhead: dh });
     });
+    if (skippedDh) warnings.push(where + skippedDh + (skippedDh === 1 ? " deadhead leg was" : " deadhead legs were") + " left out. Tick Include deadheads to add them as Positioning entries.");
     return legs;
   }
 

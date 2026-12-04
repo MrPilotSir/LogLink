@@ -7,7 +7,7 @@
   var DEF = L.PRESETS[PRESET] || L.DEFAULTS;
   var KEY = "loglink-" + PRESET + "-settings-v1";
   var $ = function (id) { return document.getElementById(id); };
-  var fields = ["employeeId", "nameStyle", "includeFAs", "scheduledBlock", "flightPrefix", "aircraftTypes", "creditField", "pairingField", "timeMode", "extraAirports"]
+  var fields = ["employeeId", "nameStyle", "includeFAs", "includeDeadheads", "scheduledBlock", "flightPrefix", "aircraftTypes", "creditField", "pairingField", "timeMode", "extraAirports"]
     .filter(function (f) { return $(f); });
   function getVal(f) { var e = $(f); return e.type === "checkbox" ? e.checked : e.value; }
   function setVal(f, v) { var e = $(f); if (e.type === "checkbox") e.checked = !!v; else e.value = v; }

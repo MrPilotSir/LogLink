@@ -45,7 +45,7 @@ in a custom note.
 ## A screenshot instead of a CSV
 
 Pilots may send a screenshot of a pairing from SkedPlus+ ("Pairing Details")
-instead of the CSV. Tested on two real pairings: every leg read off the
+instead of the CSV. Tested on six real pairings (19 flight legs): every leg read off the
 screenshots matched the CSV export field for field. How the page looks:
 
 - A header line with the pairing number (for example `M1234A`), the pilot's
@@ -54,13 +54,27 @@ screenshots matched the CSV export field for field. How the page looks:
   (`Thursday 12-11-2025`) and the report time.
 - Leg rows, numbered 1, 2, 3 across the whole pairing, with columns Flight,
   Tail, A/C, Orig, Dest, Dep, Arr, Pax, Block, Credt, Miles, SCF, Dhd, Turn.
-- Rows with no tail and a code such as `SHO`, `RDY`, `REF` or `SBY` in Flight
-  (same airport both ends, 0:00 block) are show, ready, reserve and standby
-  time, not flights. Leave them out.
-- Flight numbers show the marketing carrier (`DL4101`). Drop the letters and
-  keep the number (`4101`); the pilot's OO or plain setting is applied later,
-  as for the CSV.
-- A `Y` in Dhd marks a deadhead.
+- Rows with no tail and a code in Flight such as `SHO`, `RDY`, `REF`, `SBY`,
+  `CXL`, `FDP`, `XXRLS`, `ADJ` or `SAP` (usually the same airport both ends) are
+  duty, reserve and release entries, not flights. Leave them out. Their Dhd
+  column says `N` (or `O`).
+- Flight numbers show the airline the flight is sold under (`DL4101`,
+  `AA5005`, `UA5970`). For flights the pilot works, drop the letters and keep
+  the number (`4101`); the pilot's OO or plain setting is applied later, as
+  for the CSV.
+- An `F` in the Dhd column marks a deadhead, with a 0:00 block (its credit
+  still shows). A deadhead on another airline has no tail; one on a SkyWest
+  aircraft shows the tail, aircraft and pax like any flight, so go by the
+  `F`, not by a missing tail. Keep its flight number as shown, with the
+  airline code (`UA3474`, `DL3650`), since that's the flight the pilot rode.
+  The crew table lists that flight's working crew, not the pilot.
+- `CREWCXL` in the Dhd column is a deadhead that was cancelled. Leave it out
+  and mention it in one line. The
+  CSV export leaves deadheads out, so a screenshot can have legs the CSV
+  doesn't.
+- A day's legs can run past midnight. A leg that leaves after midnight still
+  sits under the day bar it started in (as in the CSV); keep that date and
+  the script moves it.
 - Colors follow the page's key: plain is scheduled, blue is estimated, bold
   is actual, pink is overridden. Pink credit is still credit (not used
   unless the pilot asked for it).
@@ -73,12 +87,17 @@ screenshots matched the CSV export field for field. How the page looks:
 
 Steps:
 
-1. Read every flight leg into the CSV columns: Flight, Date (the day bar's
-   date, as MM/DD/YYYY), A/C Type, Tail, Origin, Dest, Depart, Arrive, Block,
-   Credit, Captain, First Officer, Flight Attendant (people one after the
-   other, `employee-number First Last`). Times are local, as in the CSV. Leave
-   a cell blank when it isn't on the screen; never guess a tail, a time or a
-   name.
+1. Read every flight leg, in the order shown, into the CSV columns: Flight,
+   Date (the day bar's date, as MM/DD/YYYY), A/C Type, Tail, Origin, Dest,
+   Depart, Arrive, Block, Credit, Captain, First Officer, Flight Attendant
+   (people one after the other, `employee-number First Last`), Deadhead.
+   Times are local, as in the CSV. Leave a cell blank when it isn't on the
+   screen; never guess a tail, a time or a name. Keep the rows in the
+   screenshot's order, because the after-midnight check compares each leg
+   with the one before it.
+   For a deadhead, put `Y` in Deadhead and leave Block, tail, aircraft and
+   crew blank. Deadheads are left out unless the pilot wants them
+   (`[import] include_deadheads = true`); ask the first time one shows up.
 2. If the pairing has already flown, the times may be bold (actual). Say so
    and ask whether to send them as scheduled times (the default) or as actual
    Out and In (`time_fields = "actual"`, with the times in `Actual Out` and
