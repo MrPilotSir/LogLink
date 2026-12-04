@@ -1,0 +1,23 @@
+{
+  "name": "Mr Pilot Sir's LogLink for SkyWest",
+  "short_name": "LogLink SkyWest",
+  "description": "Turns SkyWest schedule CSVs into LogTen import links, on your device.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1a6fd1",
+  "icons": [
+    {
+      "src": "../icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "../icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

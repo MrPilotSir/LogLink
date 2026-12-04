@@ -1,0 +1,9 @@
+# Example my-settings.toml for the generic skill: an export with Zulu times,
+# ISO dates and a DH column. Made-up names.
+
+[me]
+name = "Dana Park"
+
+[import]
+input_times = "zulu"
+input_date_format = "%Y-%m-%d"

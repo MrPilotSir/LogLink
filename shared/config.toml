@@ -1,0 +1,202 @@
+# LogLink: your personal settings
+#
+# Edit this file once for your airline and your logbook, then zip the
+# loglink folder again and re-upload it to Claude. Lines that start with
+# # are notes and are ignored.
+#
+# Field names that start with flight_ are LogTen's own internal names. They
+# never change, even when you rename a field in LogTen. The full list is in
+# reference/logten-fields.md.
+
+[app]
+# Shown in LogTen's "allow this import?" prompt.
+application = "LogLink"
+version = "1.0"
+# A fixed reverse-DNS id for this tool. Change it if you publish your own copy.
+service_id = "io.github.mrpilotsir.loglink"
+
+[me]
+# Your own name and employee number as they appear in your schedule export.
+# Used to keep you out of your own crew list (LogTen already knows you flew).
+name = ""
+employee_id = ""
+# Set to true if you DO want your own name filled into the PIC or SIC crew slot.
+include_self = false
+
+[import]
+# Are the times in your export "local" (airport local time) or "zulu" (UTC)?
+# local: LogTen converts using each airport's time zone.
+input_times = "local"
+
+# How dates are written in your export, in Python strptime style.
+#   03/24/2026 -> "%m/%d/%Y"    2026-03-24 -> "%Y-%m-%d"    24MAR2026 -> "%d%b%Y"
+# Leave empty to try the common formats automatically.
+input_date_format = "%m/%d/%Y"
+
+# Which LogTen time fields to fill:
+#   "scheduled" = Scheduled Out / Scheduled In only (recommended: you fill
+#                 actual Out / Off / On / In after you fly)
+#   "actual"    = Actual Out / In (only if your export has real actual times)
+#   "both"      = scheduled times, plus actual times where the export has them
+time_fields = "scheduled"
+
+# Put the export's block time in LogTen's Scheduled Total Time field. Your
+# real Total Time still comes from the actual times you enter after flying.
+scheduled_block = true
+
+# Also fill Total Time itself from the export's block column. Usually leave
+# false and let LogTen calculate it from your actual times.
+fill_total_time_from_block = false
+
+# Ask LogTen to run your own Auto-Fill settings (night, PIC, SIC, etc) on import.
+apply_autofill = false
+
+# Characters to remove from flight numbers (for example "*" on star flights),
+# and an optional prefix to add (for example "OO", SkyWest's airline code).
+strip_from_flight_number = "*"
+flight_number_prefix = ""
+
+# Every leg gets a stable key. Importing the same leg again UPDATES it in
+# LogTen instead of making a duplicate. Do not change this after your first
+# import, or old and new keys will not match.
+key_prefix = ""
+key_template = "{prefix}{date}_{flight}_{from}-{to}"
+
+# Legs per link. Smaller links paste more reliably on a phone.
+batch_size = 15
+
+# Put the tail number on deadhead legs too (usually not your aircraft).
+tail_on_deadheads = false
+
+# Pull a pairing or trip number out of the file name when the export has no
+# column for it. Example: Trip_A1234_20260324.csv -> A1234
+pairing_from_filename = 'Trip_([A-Za-z0-9]+)_'
+
+# Convert local times to Zulu before sending (uses the airport time zones in
+# reference/airports.csv). If any airport is unknown, local times are sent
+# and LogTen converts them.
+convert_to_zulu = true
+
+# Warn when the scheduled times don't match the export's block time.
+check_block = true
+
+# Optional remarks text. You can use {pairing}, {flight}, {from}, {to}, {remarks}.
+# Example: remarks_template = "Trip {pairing}"
+remarks_template = ""
+
+[flight_types]
+# LogTen entry types (from the LogTen API): 0 Flight, 1 Positioning,
+# 2 Non Flying, 3 Simulator, 4 Airport Reserve, 5 Airport Standby,
+# 6 Home Reserve, 7 Home Standby.
+flight = 0
+deadhead = 1
+reserve = 4
+standby = 5
+sim = 3
+training = 2
+
+# --------------------------------------------------------------------------
+# Your export's column headers. List every header your airline might use;
+# matching ignores upper and lower case. The first one found wins.
+[columns]
+date          = ["Date", "Flight Date", "Dep Date"]
+flight        = ["Flight", "Flight Number", "Flight No", "Flt", "Flt #"]
+from          = ["Origin", "From", "Dep Station", "Departure Station", "Orig"]
+to            = ["Dest", "To", "Arr Station", "Arrival Station", "Destination"]
+dep_time      = ["Depart", "Dep Time", "Departure Time", "STD", "Sched Out", "Out"]
+arr_time      = ["Arrive", "Arr Time", "Arrival Time", "STA", "Sched In", "In"]
+actual_out    = ["Actual Out", "ATD", "Act Out"]
+actual_in     = ["Actual In", "ATA", "Act In"]
+block         = ["Block", "Block Time", "Sched Block"]
+aircraft_type = ["A/C Type", "Aircraft Type", "AC Type", "Equipment", "Equip", "Type"]
+tail          = ["Tail", "Tail Number", "Registration", "Reg", "Ship", "Aircraft"]
+deadhead      = ["Deadhead", "DH", "Dhd", "Positioning"]
+kind          = ["Duty Type", "Activity", "Leg Type"]
+pairing       = ["Pairing", "Trip", "Trip ID", "Pairing ID"]
+credit        = ["Credit", "Credit Time", "Pay"]
+remarks       = ["Remarks", "Notes", "Comment"]
+
+# --------------------------------------------------------------------------
+# Crew. "columns" are the headers in your export; "logten_field(s)" are the
+# LogTen crew slots they go into. LogTen's slot names, as the app labels them:
+#   flight_selectedCrewPIC       = PIC/P1 Crew
+#   flight_selectedCrewSIC       = SIC/P2 Crew
+#   flight_selectedCrewRelief .. flight_selectedCrewRelief4 = Relief Crew 1-4
+#   flight_selectedCrewFlightAttendant .. flight_selectedCrewFlightAttendant4
+#   flight_selectedCrewPurser, flight_selectedCrewFlightEngineer,
+#   flight_selectedCrewCommander, flight_selectedCrewCustom1 .. Custom10
+[crew]
+# "name"    -> "Pat Jones"          (employee numbers removed)
+# "name_id" -> "Pat Jones (123456)"
+# "id"      -> "123456" and LogTen stores it as the person's ID
+name_style = "name"
+# What an employee number looks like (4 to 8 digits by default).
+id_pattern = '\b\d{4,8}\b'
+# When one cell holds several names, split on these.
+split_on = [";", "|", "/"]
+# Fill crew on deadhead legs too.
+crew_on_deadheads = false
+
+[crew.captain]
+columns = ["Captain", "CA", "CPT", "PIC"]
+logten_field = "flight_selectedCrewPIC"
+
+[crew.first_officer]
+columns = ["First Officer", "FO", "F/O", "SIC"]
+logten_field = "flight_selectedCrewSIC"
+
+[crew.relief]
+columns = ["Relief", "Relief Pilot", "RFO", "Relief Officer", "IRO"]
+logten_fields = ["flight_selectedCrewRelief", "flight_selectedCrewRelief2", "flight_selectedCrewRelief3", "flight_selectedCrewRelief4"]
+
+[crew.flight_attendant]
+# Set include = false on any role to leave those people out of LogTen.
+include = true
+columns = ["Flight Attendant", "Flight Attendants", "FA", "FAs", "Cabin Crew"]
+logten_fields = ["flight_selectedCrewFlightAttendant", "flight_selectedCrewFlightAttendant2", "flight_selectedCrewFlightAttendant3", "flight_selectedCrewFlightAttendant4"]
+
+# --------------------------------------------------------------------------
+# Aircraft types: your airline's code -> the type you use in LogTen.
+# LogTen prefers ICAO type codes (CRJ7, E75L, B739, A321...).
+[aircraft_types]
+# CR7 = "CRJ7"
+# CR9 = "CRJ9"
+# E75 = "E75L"
+
+# --------------------------------------------------------------------------
+# Airports. Codes you list under [airports.map] always win.
+[airports]
+# "icao" turns 3-letter IATA codes into ICAO (DTW -> KDTW) using the airport
+# list in reference/airports.csv. "as_is" sends codes exactly as exported.
+code_style = "icao"
+
+[airports.map]
+# ORD = "KORD"
+# DTW = "KDTW"
+
+# --------------------------------------------------------------------------
+# Custom fields. One [[custom]] block per LogTen custom field you want filled.
+#   label        = what YOU named the field in LogTen (a reminder for you)
+#   logten_field = LogTen's internal name for that slot (see the README:
+#                  "Find your custom field names", or run the field finder)
+#   column       = the export column to copy from, or
+#   value        = fixed text, or a pattern like "{pairing}" or "{flight}"
+#   as = "time"  = turn "2.58" or "02:35" into a LogTen time (use this for
+#                  custom TIME fields)
+#
+# Example 1: you renamed Custom Time 1 to "Credit" and want the export's
+# Credit column in it:
+#
+# [[custom]]
+# label = "Credit"
+# logten_field = "flight_customTime1"
+# column = "Credit"
+# as = "time"
+#
+# Example 2: you renamed Custom Note 1 to "Trip" and want the pairing number
+# (from a Pairing column, or from the file name, see pairing_from_filename):
+#
+# [[custom]]
+# label = "Trip"
+# logten_field = "flight_customNote1"
+# value = "{pairing}"

@@ -1,0 +1,35 @@
+# SkyWest preset. Layered on top of config.toml; your own my-settings.toml
+# goes on top of this.
+#
+# SkyWest's trip CSV: Flight, Date, A/C Type, Tail, Origin, Dest, Depart,
+# Arrive, Block, Credit, Captain, First Officer, Flight Attendant.
+# - Dates and times are airport local time.
+# - Date is the duty day, so a leg leaving after midnight keeps the day
+#   before's date. The script rolls it to the right day.
+# - Block and Credit are HH:MM in some exports and decimal hours in others.
+#   The script reads both.
+# - Crew cells are "employee-number First Last"; the Flight Attendant cell can
+#   hold two people. The script splits them.
+# - A * in front of a flight number is a star flight, not a deadhead.
+# - The CSV has no deadhead legs.
+
+[import]
+input_times = "local"
+input_date_format = "%m/%d/%Y"
+strip_from_flight_number = "*"
+# SkyWest's airline code in front of the flight number (1234 -> OO1234).
+# Set to "" for numbers only. Setup asks which the pilot wants.
+flight_number_prefix = "OO"
+pairing_from_filename = 'Trip_([A-Za-z0-9]+)_'
+
+[aircraft_types]
+# SkyWest exports CRJ, CR5, CR7, CR9 (and E75). The right-hand side is what
+# your LogTen calls the type: change it to match yours (CRJ2, CRJ-200...).
+CRJ = "CRJ2"
+# CR4 = "CRJ2"   # CRJ450 (a converted CRJ200), once it shows up in exports
+CR9 = "CRJ9"
+CR7 = "CRJ7"
+CR5 = "CRJ7"
+CR2 = "CRJ2"
+E75 = "E75L"
+E7W = "E75L"

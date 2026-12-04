@@ -1,0 +1,18 @@
+{
+  "note": "Made-up trip in the legs JSON that Claude writes from a CrewAccess Trip Information PDF. All times UTC.",
+  "input_times": "zulu",
+  "legs": [
+    {"date": "2026-03-09", "kind": "deadhead", "flight": "UA1234", "from": "ORD", "to": "ANC",
+     "dep_time": "2026-03-09 18:05", "arr_time": "2026-03-10 00:10"},
+    {"date": "2026-03-10", "kind": "flight", "flight": "K4 123", "from": "ANC", "to": "ICN",
+     "dep_time": "2026-03-10 09:30", "arr_time": "2026-03-10 18:45", "block": "9:15",
+     "aircraft_type": "744"},
+    {"date": "2026-03-12", "kind": "r2", "from": "ICN", "to": "ICN",
+     "dep_time": "2026-03-12 05:00", "arr_time": "2026-03-12 10:00"},
+    {"date": "2026-03-13", "kind": "flight", "flight": "K4 124", "from": "ICN", "to": "ANC",
+     "dep_time": "2026-03-13 14:20", "arr_time": "2026-03-13 22:35", "block": "8:15",
+     "aircraft_type": "744"},
+    {"date": "2026-03-14", "kind": "deadhead", "flight": "K4 590", "from": "ANC", "to": "LAX",
+     "dep_time": "2026-03-14 06:00", "arr_time": "2026-03-14 11:30"}
+  ]
+}

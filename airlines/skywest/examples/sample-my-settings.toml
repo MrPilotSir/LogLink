@@ -1,0 +1,12 @@
+# Example my-settings.toml for a SkyWest first officer. Made-up name and
+# number. These override config.toml and airline.toml.
+
+[me]
+name = "Sam Taylor"
+employee_id = "200002"
+
+# Optional: the pairing number (from the file name) in Custom Note 1.
+[[custom]]
+label = "Trip"
+logten_field = "flight_customNote1"
+value = "{pairing}"

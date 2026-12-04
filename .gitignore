@@ -1,0 +1,15 @@
+# Build folder (the zips in dist/ are committed so the README links work)
+dist/build/
+
+# Your own settings and schedules stay on your computer
+my-settings.toml
+Trip_*.csv
+Schedule_*.csv
+!airlines/*/examples/Trip_*.csv
+!airlines/*/examples/Schedule_*.csv
+*.pdf
+
+# Python and OS clutter
+__pycache__/
+*.pyc
+.DS_Store

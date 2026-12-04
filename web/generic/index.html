@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The browser itself blocks this page from sending anything anywhere:
+     connect-src 'none' and form-action 'none'. Scripts load only from this site. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Mr Pilot Sir's LogLink</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LogLink">
+<meta name="theme-color" content="#1a6fd1">
+<style>
+  :root { color-scheme: light dark; --accent: #1a6fd1; --muted: #6b7280; --line: rgba(127,127,127,.3); --warn: #b45309; }
+  * { box-sizing: border-box; }
+  body { font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 16px; max-width: 760px; margin-inline: auto; }
+  h1 { font-size: 1.4rem; margin: .2rem 0 .3rem; }
+  h2 { font-size: 1.1rem; margin: 1.4rem 0 .5rem; }
+  p.lead { color: var(--muted); margin-top: 0; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 12px 0; }
+  label.check { font-weight: 600; display: flex; gap: 8px; align-items: flex-start; }
+  label.check input { margin-top: 4px; width: 18px; height: 18px; }
+  label { display: block; margin: .6rem 0 .2rem; font-weight: 600; }
+  .hint { color: var(--muted); font-size: .88rem; font-weight: 400; }
+  input[type=text], select, textarea { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; }
+  textarea { min-height: 5.5em; font-family: ui-monospace, Menlo, monospace; font-size: .9rem; }
+  button, .btn { display: inline-block; font: inherit; font-weight: 600; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--accent); background: var(--accent); color: #fff; text-decoration: none; cursor: pointer; margin: 4px 6px 4px 0; }
+  button.secondary { background: transparent; color: var(--accent); }
+  .file { font-size: 1.05rem; padding: 14px 18px; }
+  input[type=file] { display: none; }
+  table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+  th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .scroll { overflow-x: auto; }
+  .warn { color: var(--warn); }
+  .err { color: #c0262d; font-weight: 600; }
+  .ok { color: #15803d; font-weight: 600; }
+  details summary { cursor: pointer; font-weight: 600; }
+  footer { color: var(--muted); font-size: .85rem; margin-top: 2rem; }
+</style>
+</head>
+<body data-preset="generic">
+<h1>Mr Pilot Sir's LogLink</h1>
+<p class="lead">For any airline's schedule CSV. Turns it into links that load the flights into LogTen. It runs entirely on this device. Your file is never uploaded anywhere.</p>
+
+<div class="card">
+  <label class="btn file" for="csv">Choose CSV files</label>
+  <input type="file" id="csv" accept=".csv,text/csv,text/plain" multiple>
+  <p class="hint">Any CSV with a header row and columns for date, origin, destination, departure and arrival times. Flight, aircraft, tail, block, captain, first officer, flight attendants and a deadhead column are used when they're there. Legs in more than one file are added once.</p>
+  <span id="fileName" class="hint"></span>
+  <details>
+    <summary>Or paste the CSV text</summary>
+    <textarea id="paste" placeholder="Date,Flight,Origin,Dest,Depart,Arrive,Block,Captain,First Officer"></textarea>
+    <button type="button" id="usePaste" class="secondary">Use pasted text</button>
+  </details>
+  <label for="timeMode">Times in the file are</label>
+  <select id="timeMode">
+    <option value="auto">Auto: look for Z or UTC in the file</option>
+    <option value="local">Local (each airport's own time)</option>
+    <option value="zulu">Zulu (UTC)</option>
+  </select>
+  <label for="pairing">Trip / pairing number <span class="hint">(read from each trip file's name; type one here only for a single file)</span></label>
+  <input type="text" id="pairing" autocomplete="off">
+</div>
+
+<div id="result"></div>
+
+<details class="card" id="settingsBox">
+  <summary>Your settings <span class="hint">(saved on this device only)</span></summary>
+  <label for="employeeId">Your employee number <span class="hint">so you're left out of the crew fields</span></label>
+  <input type="text" id="employeeId" inputmode="numeric" autocomplete="off">
+  <label for="nameStyle">Crew names</label>
+  <select id="nameStyle">
+    <option value="name">Name only</option>
+    <option value="name_id">Name (employee number)</option>
+    <option value="id">Employee number only</option>
+    <option value="none">Leave crew out</option>
+  </select>
+  <label class="check"><input type="checkbox" id="includeFAs"> Include flight attendants</label>
+  <label class="check"><input type="checkbox" id="scheduledBlock"> Put block time in LogTen's Scheduled Total Time <span class="hint">(your real Total Time still comes from the times you enter after flying)</span></label>
+  <label for="flightPrefix">Flight number prefix</label>
+  <input type="text" id="flightPrefix" autocomplete="off" placeholder="Airline code, for example AA">
+  <p class="hint">Typed in front of flight numbers that start with a digit (AA1234). Leave it blank for numbers only.</p>
+  <label for="extraAirports">Extra airports <span class="hint">only for local times, if a leg says an airport isn't in the list. One per line, for example XYZ = KXYZ America/Chicago</span></label>
+  <textarea id="extraAirports" placeholder="XYZ = KXYZ America/Chicago"></textarea>
+  <label for="aircraftTypes">Aircraft types <span class="hint">export code = what your LogTen calls it, one per line. Change the right side to match your logbook, for example 73H=B737-800. Leave it empty to use the codes as they are.</span></label>
+  <textarea id="aircraftTypes"></textarea>
+  <label for="creditField">Credit time goes in <span class="hint">optional; most pilots skip it. Pick the custom time field you renamed, for example "Credit"</span></label>
+  <select id="creditField"></select>
+  <label for="pairingField">Trip / pairing number goes in <span class="hint">optional; a custom note field, for example one renamed "Trip"</span></label>
+  <select id="pairingField"></select>
+  <p class="hint">Not sure which number your custom field is? In LogTen on a Mac: LogTen &gt; Settings &gt; Time (or Notes) &gt; Custom. The list is in order, Custom 1 first.</p>
+  <button type="button" id="resetSettings" class="secondary">Reset settings</button>
+</details>
+
+<details class="card">
+  <summary>How private is this?</summary>
+  <p>This page is plain HTML and JavaScript with no server behind it. Your CSV is read by your browser and turned into the link right here. The page tells the browser to block any attempt to send data (you can see that rule at the top of the page source), and it uses no analytics or outside scripts.</p>
+  <p>Want proof? Open the page once, turn on airplane mode, then choose your CSV. It still works, because nothing needs the internet. After your first visit the page also loads offline.</p>
+  <p>On iPhone or iPad, tap Share, then Add to Home Screen. It then opens like an app and works with no signal.</p>
+  <p>Your settings are kept in this browser's storage on this device. Clearing website data removes them.</p>
+</details>
+
+<footer>
+  <a href="../">Other airlines</a> · <a href="https://github.com/MrPilotSir/loglink#report-a-problem">Report a problem</a> · <a href="https://github.com/MrPilotSir/loglink">About LogLink</a><br>
+  Not made by or affiliated with Coradine, Anthropic or any airline. Always check imported flights against your own records.
+  Airport data from mwgg/Airports (MIT). Link format from Coradine's LogTen Pro API docs (CC BY 4.0).
+</footer>
+<script src="../airports.js"></script>
+<script src="../core.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

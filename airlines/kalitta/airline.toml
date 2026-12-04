@@ -1,0 +1,23 @@
+# Kalitta Air preset. Layered on top of config.toml; your own
+# my-settings.toml goes on top of this.
+#
+# Input is a legs JSON that Claude writes from the CrewAccess "Trip
+# Information" PDF (see SKILL.md). All PDF times are UTC.
+
+[import]
+input_times = "zulu"
+
+[flight_types]
+# R2 reserve rows are logged as Non Flying (2) with on and off duty times.
+# Change to 4 (Airport Reserve) if you log them that way.
+r2 = 2
+
+[aircraft_types]
+# The PDF's equipment codes -> your LogTen type. Change the right-hand side
+# to match the type names already in your logbook.
+"744" = "B744"
+"74F" = "B744"
+"747" = "B744"
+"77X" = "B77L"
+"77F" = "B77L"
+"763" = "B763"

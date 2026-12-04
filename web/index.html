@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Mr Pilot Sir's LogLink</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#1a6fd1">
+<style>
+  :root { color-scheme: light dark; --accent: #1a6fd1; --muted: #6b7280; --line: rgba(127,127,127,.3); --warn: #b45309; }
+  * { box-sizing: border-box; }
+  body { font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 16px; max-width: 760px; margin-inline: auto; }
+  h1 { font-size: 1.4rem; margin: .2rem 0 .3rem; }
+  h2 { font-size: 1.1rem; margin: 1.4rem 0 .5rem; }
+  p.lead { color: var(--muted); margin-top: 0; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 12px 0; }
+  label.check { font-weight: 600; display: flex; gap: 8px; align-items: flex-start; }
+  label.check input { margin-top: 4px; width: 18px; height: 18px; }
+  label { display: block; margin: .6rem 0 .2rem; font-weight: 600; }
+  .hint { color: var(--muted); font-size: .88rem; font-weight: 400; }
+  input[type=text], select, textarea { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; }
+  textarea { min-height: 5.5em; font-family: ui-monospace, Menlo, monospace; font-size: .9rem; }
+  button, .btn { display: inline-block; font: inherit; font-weight: 600; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--accent); background: var(--accent); color: #fff; text-decoration: none; cursor: pointer; margin: 4px 6px 4px 0; }
+  button.secondary { background: transparent; color: var(--accent); }
+  .file { font-size: 1.05rem; padding: 14px 18px; }
+  input[type=file] { display: none; }
+  table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+  th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .scroll { overflow-x: auto; }
+  .warn { color: var(--warn); }
+  .err { color: #c0262d; font-weight: 600; }
+  .ok { color: #15803d; font-weight: 600; }
+  details summary { cursor: pointer; font-weight: 600; }
+  footer { color: var(--muted); font-size: .85rem; margin-top: 2rem; }
+</style>
+</head>
+<body>
+<h1>Mr Pilot Sir's LogLink</h1>
+<p class="lead">Turn your airline schedule into LogTen flights, right on your phone. Nothing is uploaded anywhere.</p>
+<div class="card">
+  <h2>Pick your airline</h2>
+  <p><a class="btn" href="skywest/">SkyWest</a></p>
+  <p class="hint">Trip and monthly schedule CSVs. Reads SkyWest's local times.</p>
+  <p><a class="btn" href="generic/">Any other airline (CSV)</a></p>
+  <p class="hint">Any CSV with dates, airports and times, local or Zulu.</p>
+  <p class="hint">Kalitta pilots: the trip PDF needs the Claude skill for now. See <a href="https://github.com/MrPilotSir/loglink">the LogLink page</a>.</p>
+</div>
+<p class="hint">Tip: open your airline's page, then tap Share and Add to Home Screen. It opens like an app and works with no signal.</p>
+<footer><a href="https://github.com/MrPilotSir/loglink#report-a-problem">Report a problem</a> · <a href="https://github.com/MrPilotSir/loglink">About LogLink</a><br>
+Not made by or affiliated with Coradine, Anthropic or any airline.</footer>
+</body>
+</html>
