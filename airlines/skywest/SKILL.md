@@ -62,19 +62,21 @@ screenshots matched the CSV export field for field. How the page looks:
   `AA5005`, `UA5970`). For flights the pilot works, drop the letters and keep
   the number (`4101`); the pilot's OO or plain setting is applied later, as
   for the CSV.
-- An `F` in the Dhd column marks a deadhead, with a 0:00 block (its credit
-  still shows). A deadhead on another airline has no tail; one on a SkyWest
+- Any Dhd value other than `N` (or `O`) on a flight row marks a deadhead:
+  `F`, a six-character booking code (what the cell shows once the pilot
+  taps the `F`), or `CREWCXL`. It has a 0:00 block (its credit still
+  shows). Write it as `Y` in the Deadhead column. Never copy the code
+  anywhere: not into a LogTen field, the CSV, notes, the confirmation
+  table or your reply. It's a booking code. A deadhead on another airline has no tail; one on a SkyWest
   aircraft shows the tail, aircraft and pax like any flight, so go by the
-  `F`, not by a missing tail. Keep its flight number as shown, with the
+  Dhd value, not by a missing tail. Keep its flight number as shown, with the
   airline code (`UA3474`, `DL3650`), since that's the flight the pilot rode.
   The crew table lists each flight's working crew, never the deadheading
   pilot: a SkyWest-operated deadhead shows the crew who flew it, and a
   deadhead on Delta mainline or another carrier has no crew row at all.
   Neither is an error. Never put a deadhead's crew row into the legs.
-- `CREWCXL` in the Dhd column is a deadhead that was cancelled. Leave it out
-  and mention it in one line. The
-  CSV export leaves deadheads out, so a screenshot can have legs the CSV
-  doesn't.
+- The CSV export leaves deadheads out, so a screenshot can have legs the
+  CSV doesn't.
 - A day's legs can run past midnight. A leg that leaves after midnight still
   sits under the day bar it started in (as in the CSV); keep that date and
   the script moves it.

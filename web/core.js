@@ -191,7 +191,12 @@
     var vals = rows.slice(1).map(function (r) { return String(r[col.depart] || "").trim(); }).filter(Boolean);
     return vals.length > 0 && vals.every(function (v) { return /z$/i.test(v); });
   }
-  function truthy(v) { return /^(y|yes|true|1|x|f|dh|dhd|deadhead)$/i.test(String(v || "").trim()); }
+  // A deadhead cell can hold F, a booking code or CREWCXL. Anything but a
+  // blank or a plain no counts, and the value itself is never kept.
+  function isDeadhead(v) {
+    var t = String(v || "").trim();
+    return t !== "" && !/^(n|no|o|false|0|-|none)$/i.test(t);
+  }
 
   // ------------------------------------------------------------ crew
   function splitPeople(cell) {
@@ -269,7 +274,7 @@
     var legs = [], prevArrUtc = null, prevArrWall = null, skippedDh = 0;
     rows.slice(1).forEach(function (r) {
       var rawFlight = get(r, "flight").replace(/^\*+/, "");
-      var dh = truthy(get(r, "deadhead")) || /^DH\b/i.test(rawFlight);
+      var dh = isDeadhead(get(r, "deadhead")) || /^DH\b/i.test(rawFlight);
       var flight = rawFlight.replace(/^DH\s*/i, "");
       // The key uses the number without the prefix, so switching the prefix
       // later updates legs instead of making copies.

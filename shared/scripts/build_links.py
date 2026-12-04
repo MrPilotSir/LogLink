@@ -56,7 +56,9 @@ COMMON_DATE_FORMATS = [
     "%m/%d/%Y", "%Y-%m-%d", "%d%b%Y", "%d %b %Y", "%d-%b-%Y", "%m/%d/%y",
     "%d/%m/%Y", "%Y/%m/%d", "%b %d %Y", "%d.%m.%Y",
 ]
-TRUE_WORDS = {"y", "yes", "true", "1", "x", "dh", "dhd", "f", "deadhead"}
+# A deadhead cell can hold F, a booking code or CREWCXL. Anything but a blank
+# or a plain no counts as a deadhead, and the value itself is never kept.
+FALSE_WORDS = {"", "n", "no", "o", "false", "0", "-", "none"}
 TYPE_NAMES = {0: "Flight", 1: "Deadhead", 2: "Non flying", 3: "Sim", 4: "Airport reserve",
               5: "Airport standby", 6: "Home reserve", 7: "Home standby"}
 
@@ -422,7 +424,7 @@ def build_entity(leg, cfg, airports, clock, warnings):
     types = cfg.get("flight_types", {})
     if kind in types:
         flight_type = int(types[kind])
-    elif dh_raw in TRUE_WORDS or kind in ("deadhead", "dh", "positioning"):
+    elif dh_raw not in FALSE_WORDS or kind in ("deadhead", "dh", "positioning"):
         flight_type, kind = int(types.get("deadhead", 1)), "deadhead"
     else:
         flight_type, kind = int(types.get("flight", 0)), kind or "flight"
