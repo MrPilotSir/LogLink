@@ -35,9 +35,9 @@ page, so you can bookmark yours or add it to your Home Screen:
 
 | Page | Address |
 |---|---|
-| Pick an airline | https://mrpilotsir.github.io/loglink/web/ |
-| SkyWest | https://mrpilotsir.github.io/loglink/web/skywest/ |
-| Any other airline (CSV) | https://mrpilotsir.github.io/loglink/web/generic/ |
+| Pick an airline | https://mrpilotsir.github.io/LogLink/web/ |
+| SkyWest | https://mrpilotsir.github.io/LogLink/web/skywest/ |
+| Any other airline (CSV) | https://mrpilotsir.github.io/LogLink/web/generic/ |
 
 <!-- These addresses work once GitHub Pages is switched on (see For developers). -->
 
@@ -308,7 +308,7 @@ After changing anything, run `python3 build.py` and commit the new zips.
 To put the web page online for free with GitHub Pages: on GitHub open the
 repo's **Settings > Pages**, set **Source** to "Deploy from a branch", pick
 `main` and `/ (root)`, and save. The page is then at
-`https://mrpilotsir.github.io/loglink/web/`. It needs https for the offline
+`https://mrpilotsir.github.io/LogLink/web/`. It needs https for the offline
 part, which GitHub Pages gives you.
 
 `web/core.js` and `build_links.py` should give the same entries for the same

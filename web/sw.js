@@ -1,6 +1,6 @@
 /* Keeps a copy of this page on the device so it opens without internet.
    It only stores this site's own files; it never sends anything. */
-var CACHE = "loglink-web-v4";
+var CACHE = "loglink-web-v5";
 var FILES = ["./", "index.html", "app.js", "core.js", "airports.js", "icon-180.png", "icon-192.png", "icon-512.png",
   "skywest/", "skywest/index.html", "skywest/manifest.webmanifest",
   "generic/", "generic/index.html", "generic/manifest.webmanifest"];
