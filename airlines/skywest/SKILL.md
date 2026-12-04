@@ -67,7 +67,10 @@ screenshots matched the CSV export field for field. How the page looks:
   aircraft shows the tail, aircraft and pax like any flight, so go by the
   `F`, not by a missing tail. Keep its flight number as shown, with the
   airline code (`UA3474`, `DL3650`), since that's the flight the pilot rode.
-  The crew table lists that flight's working crew, not the pilot.
+  The crew table lists each flight's working crew, never the deadheading
+  pilot: a SkyWest-operated deadhead shows the crew who flew it, and a
+  deadhead on Delta mainline or another carrier has no crew row at all.
+  Neither is an error. Never put a deadhead's crew row into the legs.
 - `CREWCXL` in the Dhd column is a deadhead that was cancelled. Leave it out
   and mention it in one line. The
   CSV export leaves deadheads out, so a screenshot can have legs the CSV
