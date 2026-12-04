@@ -193,9 +193,11 @@
   }
   // A deadhead cell can hold F, a booking code or CREWCXL. Anything but a
   // blank or a plain no counts, and the value itself is never kept.
+  // CREWCXL (or CXL) means the deadhead was cancelled and not used: left out.
+  function isCancelled(v) { return /^(crew\s*cxl|cxl|cancell?ed)$/i.test(String(v || "").trim()); }
   function isDeadhead(v) {
     var t = String(v || "").trim();
-    return t !== "" && !/^(n|no|o|false|0|-|none)$/i.test(t);
+    return t !== "" && !isCancelled(t) && !/^(n|no|o|false|0|-|none)$/i.test(t);
   }
 
   // ------------------------------------------------------------ crew
@@ -271,8 +273,9 @@
     if (s.timeMode === "auto") notes.push(where + cap("times read as " + (zuluIn ? "Zulu" : "local") + ". Change Times if that's wrong."));
 
     // The after-midnight check compares each leg with the one before it in the same file.
-    var legs = [], prevArrUtc = null, prevArrWall = null, skippedDh = 0;
+    var legs = [], prevArrUtc = null, prevArrWall = null, skippedDh = 0, cancelled = 0;
     rows.slice(1).forEach(function (r) {
+      if (isCancelled(get(r, "deadhead"))) { cancelled++; return; }
       var rawFlight = get(r, "flight").replace(/^\*+/, "");
       var dh = isDeadhead(get(r, "deadhead")) || /^DH\b/i.test(rawFlight);
       var flight = rawFlight.replace(/^DH\s*/i, "");
@@ -370,6 +373,7 @@
       e.flight_key = date + "_" + (keyFlight || (dh ? "DH" : "FLT")) + "_" + from + "-" + to;
       legs.push({ e: e, dep: dep, arr: arr, depUtc: depUtc, arrUtc: arrUtc, utc: utc, crew: crewShown, pairing: pairing, deadhead: dh });
     });
+    if (cancelled) warnings.push(where + cancelled + (cancelled === 1 ? " cancelled deadhead was" : " cancelled deadheads were") + " left out. If you rode a different flight instead, add it in LogTen by hand.");
     if (skippedDh) warnings.push(where + skippedDh + (skippedDh === 1 ? " deadhead leg was" : " deadhead legs were") + " left out. Tick Include deadheads to add them as Positioning entries.");
     return legs;
   }

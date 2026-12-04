@@ -62,12 +62,18 @@ screenshots matched the CSV export field for field. How the page looks:
   `AA5005`, `UA5970`). For flights the pilot works, drop the letters and keep
   the number (`4101`); the pilot's OO or plain setting is applied later, as
   for the CSV.
-- Any Dhd value other than `N` (or `O`) on a flight row marks a deadhead:
-  `F`, a six-character booking code (what the cell shows once the pilot
-  taps the `F`), or `CREWCXL`. It has a 0:00 block (its credit still
-  shows). Write it as `Y` in the Deadhead column. Never copy the code
-  anywhere: not into a LogTen field, the CSV, notes, the confirmation
-  table or your reply. It's a booking code. A deadhead on another airline has no tail; one on a SkyWest
+- The Dhd column on a flight row: `N` (or `O`) is not a deadhead. `F`, or
+  a six-character listing code (what the cell shows once the pilot taps
+  the `F`), is a deadhead, with a 0:00 block (its credit still shows).
+  Write it as `Y` in the Deadhead column. Never copy the code anywhere: not
+  into a LogTen field, the CSV, notes, the confirmation table or your
+  reply. It's a booking code.
+- `CREWCXL` in Dhd means the deadhead was cancelled and not used. Leave it
+  out of the CSV and list it in the confirmation as "cancelled deadhead,
+  not logged". If the pilot rode a different flight instead (a later
+  flight home that night, say), that flight isn't in SkedPlus+, so tell
+  them to add it in LogTen by hand, or add it to the CSV if they give you
+  the flight, times and route. A deadhead on another airline has no tail; one on a SkyWest
   aircraft shows the tail, aircraft and pax like any flight, so go by the
   Dhd value, not by a missing tail. Keep its flight number as shown, with the
   airline code (`UA3474`, `DL3650`), since that's the flight the pilot rode.

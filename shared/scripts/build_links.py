@@ -59,6 +59,8 @@ COMMON_DATE_FORMATS = [
 # A deadhead cell can hold F, a booking code or CREWCXL. Anything but a blank
 # or a plain no counts as a deadhead, and the value itself is never kept.
 FALSE_WORDS = {"", "n", "no", "o", "false", "0", "-", "none"}
+# CREWCXL (or CXL) means the deadhead was cancelled and not used: left out.
+CANCELLED_WORDS = {"crewcxl", "crew cxl", "cxl", "cancelled", "canceled"}
 TYPE_NAMES = {0: "Flight", 1: "Deadhead", 2: "Non flying", 3: "Sim", 4: "Airport reserve",
               5: "Airport standby", 6: "Home reserve", 7: "Home standby"}
 
@@ -424,7 +426,7 @@ def build_entity(leg, cfg, airports, clock, warnings):
     types = cfg.get("flight_types", {})
     if kind in types:
         flight_type = int(types[kind])
-    elif dh_raw not in FALSE_WORDS or kind in ("deadhead", "dh", "positioning"):
+    elif dh_raw not in FALSE_WORDS | CANCELLED_WORDS or kind in ("deadhead", "dh", "positioning"):
         flight_type, kind = int(types.get("deadhead", 1)), "deadhead"
     else:
         flight_type, kind = int(types.get("flight", 0)), kind or "flight"
@@ -623,6 +625,7 @@ def main():
     airports = Airports(AIRPORTS_CSV)
     built = []
     skipped_dh = 0
+    cancelled = 0
     base_times = cfg.get("import", {}).get("input_times", "local")
     for file_no, path in enumerate(args.input):
         rows, kind, times_override = load_rows(path, args.delimiter)
@@ -661,6 +664,9 @@ def main():
         dh_type = int(cfg.get("flight_types", {}).get("deadhead", 1))
         keep_dh = cfg.get("import", {}).get("include_deadheads", True)
         for leg in legs:
+            if norm(leg.get("deadhead", "")) in CANCELLED_WORDS:
+                cancelled += 1
+                continue
             e, times, sort_key = build_entity(leg, cfg, airports, clock, warnings)
             if not keep_dh and e.get("flight_type") == dh_type:
                 skipped_dh += 1
@@ -669,6 +675,9 @@ def main():
     cfg["import"]["input_times"] = base_times
     if args.show_mapping:
         return
+    if cancelled:
+        warnings.append(f"{cancelled} cancelled deadhead{'s' if cancelled != 1 else ''} left out. "
+                        "If you rode a different flight instead, add it in LogTen by hand.")
     if skipped_dh:
         warnings.append(f"{skipped_dh} deadhead leg{'s' if skipped_dh != 1 else ''} left out "
                         "(include_deadheads = false).")

@@ -28,8 +28,12 @@ pairing from SkedPlus+ (the Pairing Details page). Claude reads the flights
 off the picture, skips show, ready, reserve and standby rows, picks up the
 crew from the crew table, shows you what it read so you can check it, and
 then builds the link. A screenshot also shows your deadheads, which the CSV
-leaves out; say if you want them logged as Positioning entries. The CSV is still the most reliable, because nothing
-has to be read off an image, so use it when you can.
+leaves out; say if you want them logged as Positioning entries. A deadhead
+marked `CREWCXL` was cancelled, so it's left out. If you rode a different
+flight home instead, that flight isn't in SkedPlus+: add it in LogTen by
+hand, or give Claude the flight, times and route. The CSV is still the most
+reliable, because nothing has to be read off an image, so use it when you
+can.
 
 ## What it does with it
 
