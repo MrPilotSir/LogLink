@@ -42,23 +42,55 @@ them out of the crew list), OO1234 or 1234, what their LogTen calls each CRJ,
 whether to add flight attendants, and whether they want the pairing number
 in a custom note.
 
-## A screenshot instead of a CSV (untested)
+## A screenshot instead of a CSV
 
-Pilots may send a screenshot of their schedule from Sched Plus instead of
-the CSV. It shows the same information as the CSV, just laid out on screen.
-This path hasn't been tested against real screenshots yet, so be careful:
+Pilots may send a screenshot of a pairing from SkedPlus+ ("Pairing Details")
+instead of the CSV. Tested on two real pairings: every leg read off the
+screenshots matched the CSV export field for field. How the page looks:
 
-1. Read every leg off the image into the CSV columns above, in order:
-   Flight, Date, A/C Type, Tail, Origin, Dest, Depart, Arrive, Block, and
-   the crew if shown. Leave a cell blank when it isn't on the screen; never
-   guess a tail, a time or a name. Times are local, as in the CSV.
-2. If the screenshot doesn't show the year, or a leg's date isn't clear, ask.
+- A header line with the pairing number (for example `M1234A`), the pilot's
+  employee number and name, base, aircraft and seat (`CA` or `FO`).
+- One block per duty day. Its dark bar holds the day and date
+  (`Thursday 12-11-2025`) and the report time.
+- Leg rows, numbered 1, 2, 3 across the whole pairing, with columns Flight,
+  Tail, A/C, Orig, Dest, Dep, Arr, Pax, Block, Credt, Miles, SCF, Dhd, Turn.
+- Rows with no tail and a code such as `SHO`, `RDY`, `REF` or `SBY` in Flight
+  (same airport both ends, 0:00 block) are show, ready, reserve and standby
+  time, not flights. Leave them out.
+- Flight numbers show the marketing carrier (`DL4101`). Drop the letters and
+  keep the number (`4101`); the pilot's OO or plain setting is applied later,
+  as for the CSV.
+- A `Y` in Dhd marks a deadhead.
+- Colors follow the page's key: plain is scheduled, blue is estimated, bold
+  is actual, pink is overridden. Pink credit is still credit (not used
+  unless the pilot asked for it).
+- Crew is in a separate "Crewmembers for Each Flight" table. Its rows carry
+  the leg numbers from above (non-flight rows are skipped, so the numbers
+  jump). Flight attendant cells hold up to three people on lines starting
+  `FA:`, `FF:` and `FT:`. A green check (checked in) or `*` (first flight)
+  in front of a name is not part of the name. The screenshot can list a
+  third flight attendant the CSV leaves out.
+
+Steps:
+
+1. Read every flight leg into the CSV columns: Flight, Date (the day bar's
+   date, as MM/DD/YYYY), A/C Type, Tail, Origin, Dest, Depart, Arrive, Block,
+   Credit, Captain, First Officer, Flight Attendant (people one after the
+   other, `employee-number First Last`). Times are local, as in the CSV. Leave
+   a cell blank when it isn't on the screen; never guess a tail, a time or a
+   name.
+2. If the pairing has already flown, the times may be bold (actual). Say so
+   and ask whether to send them as scheduled times (the default) or as actual
+   Out and In (`time_fields = "actual"`, with the times in `Actual Out` and
+   `Actual In` columns).
 3. Show the pilot what you read as a short table (date, flight, route, out,
-   in, block) and ask them to check it before you build anything. Digits
-   like 1 and 7 or 3 and 8 are easy to misread, and a wrong time lands in
-   their logbook.
-4. Once they confirm, write those rows to a CSV with the header above and
+   in, block) and ask them to check it before you build anything. Digits like
+   1 and 7 or 3 and 8 are easy to misread, and a wrong time lands in their
+   logbook.
+4. Once they confirm, write those rows to a CSV with the header above, named
+   `Trip_<pairing>_<date>_HHMM.csv` so the pairing number is picked up, and
    run `scripts/build_links.py` on it as usual. Never hand-encode a link.
-5. Mention once that the CSV export is more reliable when they can get it.
+5. Mention once that the CSV export is the most reliable when they can get
+   it.
 
 Then follow `reference/workflow.md`.

@@ -23,11 +23,12 @@ a leg in more than one file is added once.
 
 <!-- PHOTO: docs/images/skywest-export.png (where to export the trip CSV) -->
 
-**Only have a screenshot?** You can also send Claude a screenshot of your
-schedule from Sched Plus. Claude reads the legs off the picture, shows you
-what it read so you can check it, and then builds the link. The CSV is more
-reliable, because nothing has to be read off an image, so use it when you
-can. (Screenshot support is new and not tested on many schedules yet.)
+**Only have a screenshot?** You can also send Claude a screenshot of a
+pairing from SkedPlus+ (the Pairing Details page). Claude reads the flights
+off the picture, skips show, ready, reserve and standby rows, picks up the
+crew from the crew table, shows you what it read so you can check it, and
+then builds the link. The CSV is still the most reliable, because nothing
+has to be read off an image, so use it when you can.
 
 ## What it does with it
 
