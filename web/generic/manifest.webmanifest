@@ -1,5 +1,5 @@
 {
-  "name": "Mr Pilot Sir's LogLink",
+  "name": "MrPilotSir's LogLink",
   "short_name": "LogLink",
   "description": "Turns airline schedule CSVs into LogTen import links, on your device.",
   "start_url": "./",

@@ -1,5 +1,5 @@
 {
-  "name": "Mr Pilot Sir's LogLink for SkyWest",
+  "name": "MrPilotSir's LogLink for SkyWest",
   "short_name": "LogLink SkyWest",
   "description": "Turns SkyWest schedule CSVs into LogTen import links, on your device.",
   "start_url": "./",
