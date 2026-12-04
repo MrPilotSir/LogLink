@@ -1,6 +1,6 @@
 # LogLink
 
-*Mr Pilot Sir's LogLink: your airline schedule into LogTen in a couple of taps.*
+*MrPilotSir's LogLink: your airline schedule into LogTen in a couple of taps.*
 
 Send your airline schedule to Claude and get back a link that loads the
 flights into **LogTen Pilot Logbook**. Copy the link, paste it into Safari,
