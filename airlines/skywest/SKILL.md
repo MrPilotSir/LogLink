@@ -87,7 +87,7 @@ screenshots matched the CSV export field for field. How the page looks:
   sits under the day bar it started in (as in the CSV); keep that date and
   the script moves it.
 - Colors follow the page's key: plain is scheduled, blue is estimated, bold
-  is actual, pink is overridden. Pink credit is still credit (not used
+  is actual (flown, see step 2), pink is overridden. Pink credit is still credit (not used
   unless the pilot asked for it).
 - Crew is in a separate "Crewmembers for Each Flight" table. Its rows carry
   the leg numbers from above (non-flight rows are skipped, so the numbers
@@ -101,18 +101,27 @@ Steps:
 1. Read every flight leg, in the order shown, into the CSV columns: Flight,
    Date (the day bar's date, as MM/DD/YYYY), A/C Type, Tail, Origin, Dest,
    Depart, Arrive, Block, Credit, Captain, First Officer, Flight Attendant
-   (people one after the other, `employee-number First Last`), Deadhead.
+   (people one after the other, `employee-number First Last`), Deadhead,
+   Flown.
    Times are local, as in the CSV. Leave a cell blank when it isn't on the
    screen; never guess a tail, a time or a name. Keep the rows in the
    screenshot's order, because the after-midnight check compares each leg
    with the one before it.
    For a deadhead, put `Y` in Deadhead and leave Block, tail, aircraft and
-   crew blank. Deadheads are left out unless the pilot wants them
-   (`[import] include_deadheads = true`); ask the first time one shows up.
-2. If the pairing has already flown, the times may be bold (actual). Say so
-   and ask whether to send them as scheduled times (the default) or as actual
-   Out and In (`time_fields = "actual"`, with the times in `Actual Out` and
-   `Actual In` columns).
+   crew blank. Deadheads are left out unless the pilot has turned them on
+   (`[import] include_deadheads = true`); don't ask, just say how many were
+   left out and that they can turn them on.
+2. Bold Dep and Arr times have been flown; plain times haven't yet. A
+   screenshot taken mid-trip can have both.
+   - Bold legs: put `Y` in a `Flown` column. They go in as Actual Out and
+     In only, with no scheduled times. Don't ask.
+   - Plain (not yet flown) legs: ask once, "Do you want to include these
+     times as scheduled out and in?" On yes, keep them with `Flown` blank
+     and they go in as scheduled times. On no, leave those legs out; the
+     pilot can send a new screenshot once they've flown them.
+   A blank Tail is normal before a flight is assigned an aircraft; leave it
+   empty and don't flag it. Some layouts have no Dhd column; then no leg is
+   a deadhead.
 3. Show the pilot what you read as a short table (date, flight, route, out,
    in, block) and ask them to check it before you build anything. Digits like
    1 and 7 or 3 and 8 are easy to misread, and a wrong time lands in their

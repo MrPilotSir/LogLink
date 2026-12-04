@@ -11,8 +11,8 @@ The **Trip Information** PDF from CrewAccess. Attach it to the chat as is.
 
 - **Times:** the PDF is in UTC, and so are the links. Claude works out the right UTC date for each leg and checks that End minus Start matches Block.
 - **Flights:** logged as `K4 123` style flight numbers. Equipment codes like `744` become `B744`; tell Claude if your LogTen calls it something else, like `B-747-4`.
-- **Deadheads:** logged as Positioning entries. `DH 590` is a Kalitta deadhead (`K4 590`); `DH UA6018` keeps the other airline's flight number.
-- **R2 reserve days:** logged as Non Flying entries with on and off duty times. You can switch them to Airport Reserve.
+- **Deadheads:** left out unless you ask for them; then logged as Positioning entries. `DH 590` is a Kalitta deadhead (`K4 590`); `DH UA6018` keeps the other airline's flight number.
+- **R2 reserve days:** left out, because LogLink doesn't fill duty times.
 - **Skipped:** 1 in 7 days, ground transport rows and the Cnx column.
 - **Crew:** the PDF's crew table covers the whole trip, not each leg, so crew fields stay empty unless you tell Claude who flew which leg.
 - **Changed trips:** send the new PDF. Legs with the same date, flight and route are updated in place; Claude tells you which old legs to delete if a leg moved.

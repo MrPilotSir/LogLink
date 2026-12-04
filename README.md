@@ -41,6 +41,11 @@ page, so you can bookmark yours or add it to your Home Screen:
 
 <!-- These addresses work once GitHub Pages is switched on (see For developers). -->
 
+The web page reads CSV exports only, not screenshots; for a screenshot, use
+the Claude skill. A CSV with a `Flown` column (`Y` on legs already flown)
+puts those legs' times in Actual Out and In; every other leg gets scheduled
+times.
+
 1. Open your airline's page in Safari on your iPhone or iPad.
 2. Tap **Share**, then **Add to Home Screen**. It now opens like an app and
    works with no signal.
@@ -183,7 +188,10 @@ can usually answer "all good":
    only, or name plus employee number?
 6. Any custom fields you fill (optional, see below), for example the **trip
    / pairing number** or **Credit** time.
-7. Log deadheads as Positioning? (Only if your schedule shows them.)
+
+Deadheads are left out unless you ask for them (they go in as Positioning
+entries). Duty times (on and off duty) aren't filled at all, so reserve and
+standby days are left out too.
 
 Claude saves your answers so you're never asked again. Where depends on how
 you use Claude:
@@ -325,6 +333,8 @@ Please keep real names, employee numbers and schedules out of the repo.
 - More airline pages, each with its own preset in `web/core.js`.
 - A share sheet Shortcut that sends an export straight to the web page.
 - More airlines. Send a made-up sample in an issue.
+- Duty times (report and release). LogLink doesn't fill them today. If you'd
+  like them, say so under [Report a problem](#report-a-problem).
 
 ## Report a problem
 

@@ -8,8 +8,8 @@
 input_times = "zulu"
 
 [flight_types]
-# R2 reserve rows are logged as Non Flying (2) with on and off duty times.
-# Change to 4 (Airport Reserve) if you log them that way.
+# R2 reserve rows are read as Non Flying (2) and left out, because LogLink
+# doesn't fill duty times.
 r2 = 2
 
 [aircraft_types]

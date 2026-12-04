@@ -7,3 +7,5 @@ name = "Dana Park"
 [import]
 input_times = "zulu"
 input_date_format = "%Y-%m-%d"
+# Deadheads are off by default; this example turns them on.
+include_deadheads = true

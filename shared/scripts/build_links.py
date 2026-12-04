@@ -59,6 +59,9 @@ COMMON_DATE_FORMATS = [
 # A deadhead cell can hold F, a booking code or CREWCXL. Anything but a blank
 # or a plain no counts as a deadhead, and the value itself is never kept.
 FALSE_WORDS = {"", "n", "no", "o", "false", "0", "-", "none"}
+# Reserve, standby and other non-flying entries: they would only carry duty
+# times, which LogLink doesn't fill, so they are left out.
+NON_FLYING_TYPES = (2, 4, 5, 6, 7)
 # CREWCXL (or CXL) means the deadhead was cancelled and not used: left out.
 CANCELLED_WORDS = {"crewcxl", "crew cxl", "cxl", "cancelled", "canceled"}
 TYPE_NAMES = {0: "Flight", 1: "Deadhead", 2: "Non flying", 3: "Sim", 4: "Airport reserve",
@@ -202,8 +205,10 @@ def clean_crew_name(raw, style, id_regex):
 
 def split_names(cell, separators, id_regex):
     """Split a cell that may hold several people. Splits on the separators, and
-    also before each employee number, so '111 Ann Cole 222 Bo Diaz' -> 2 people."""
-    parts = [cell or ""]
+    also before each employee number, so '111 Ann Cole 222 Bo Diaz' -> 2 people.
+    A '*' (first flight) or check mark (checked in) in front of a name is
+    dropped: SkedPlus+ shows them, but they aren't part of the name."""
+    parts = [re.sub(r"[*\u2713\u2714]", " ", cell or "")]
     for sep in separators or []:
         parts = [p for chunk in parts for p in chunk.split(sep)]
     out = []
@@ -271,7 +276,7 @@ def rows_to_legs(rows, cfg):
             "dep_time": get("dep_time"), "arr_time": get("arr_time"),
             "actual_out": get("actual_out"), "actual_in": get("actual_in"),
             "block": get("block"), "aircraft_type": get("aircraft_type"), "tail": get("tail"),
-            "deadhead": get("deadhead"), "kind": get("kind"), "remarks": get("remarks"),
+            "deadhead": get("deadhead"), "flown": get("flown"), "kind": get("kind"), "remarks": get("remarks"),
             "pairing": get("pairing"), "credit": get("credit"),
             "crew": {role: row.get(col, "") for role, col in crew_found.items() if col},
             "extra": {name: row.get(col, "") for name, col in custom_found.items() if col},
@@ -440,10 +445,15 @@ def build_entity(leg, cfg, airports, clock, warnings):
         e["flight_to"] = to
 
     times = {}  # LogTen field -> (naive in input zone, aware); formatted later
-    if flight_type in (2, 4, 5, 6, 7):
-        times["flight_onDutyTime"] = (t["dep"], t["dep_aw"])
-        times["flight_offDutyTime"] = (t["arr"], t["arr_aw"])
-    else:
+    # Duty times are never filled (most pilots don't track them in LogTen);
+    # non-flying rows are left out in main() for that reason.
+    # A row marked flown (bold times on a SkedPlus+ screenshot) has real times
+    # in Depart and Arrive: they go in Actual Out and In only.
+    flown = norm(leg.get("flown", "")) not in FALSE_WORDS
+    if flight_type not in NON_FLYING_TYPES and flown:
+        times["flight_actualDepartureTime"] = (t["dep"], t["dep_aw"])
+        times["flight_actualArrivalTime"] = (t["arr"], t["arr_aw"])
+    elif flight_type not in NON_FLYING_TYPES:
         if time_fields in ("scheduled", "both"):
             times["flight_scheduledDepartureTime"] = (t["dep"], t["dep_aw"])
             times["flight_scheduledArrivalTime"] = (t["arr"], t["arr_aw"])
@@ -626,6 +636,7 @@ def main():
     built = []
     skipped_dh = 0
     cancelled = 0
+    skipped_nf = 0
     base_times = cfg.get("import", {}).get("input_times", "local")
     for file_no, path in enumerate(args.input):
         rows, kind, times_override = load_rows(path, args.delimiter)
@@ -662,7 +673,7 @@ def main():
         # with the one before it in the same file.
         clock = Clock(cfg, airports, warnings)
         dh_type = int(cfg.get("flight_types", {}).get("deadhead", 1))
-        keep_dh = cfg.get("import", {}).get("include_deadheads", True)
+        keep_dh = cfg.get("import", {}).get("include_deadheads", False)
         for leg in legs:
             if norm(leg.get("deadhead", "")) in CANCELLED_WORDS:
                 cancelled += 1
@@ -670,6 +681,9 @@ def main():
             e, times, sort_key = build_entity(leg, cfg, airports, clock, warnings)
             if not keep_dh and e.get("flight_type") == dh_type:
                 skipped_dh += 1
+                continue
+            if e.get("flight_type") in NON_FLYING_TYPES:
+                skipped_nf += 1
                 continue
             built.append((e, times, sort_key, file_no))
     cfg["import"]["input_times"] = base_times
@@ -679,8 +693,11 @@ def main():
         warnings.append(f"{cancelled} cancelled deadhead{'s' if cancelled != 1 else ''} left out. "
                         "If you rode a different flight instead, add it in LogTen by hand.")
     if skipped_dh:
-        warnings.append(f"{skipped_dh} deadhead leg{'s' if skipped_dh != 1 else ''} left out "
-                        "(include_deadheads = false).")
+        warnings.append(f"{skipped_dh} deadhead leg{'s' if skipped_dh != 1 else ''} left out. "
+                        "Set [import] include_deadheads = true to log them as Positioning entries.")
+    if skipped_nf:
+        warnings.append(f"{skipped_nf} reserve or non-flying entr{'ies' if skipped_nf != 1 else 'y'} "
+                        "left out (LogLink doesn't fill duty times).")
 
     # The same leg in two files (a trip downloaded twice, or a trip file plus a
     # monthly file): keep the copy with the most filled in, or the later file.

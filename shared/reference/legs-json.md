@@ -22,7 +22,7 @@ script on it with `--input legs.json`.
 
 - `input_times`: `"zulu"` or `"local"`. Overrides the settings for this file.
 - `dep_time` / `arr_time`: full `YYYY-MM-DD HH:MM` whenever the document lets you work out the dates. Then no date guessing is needed.
-- `kind`: `flight`, `deadhead`, or any name under `[flight_types]` in the settings (`reserve`, `standby`, `sim`, `training`, or an airline preset's own, like `r2`). Non-flying kinds get on and off duty times instead of Out and In.
+- `kind`: `flight`, `deadhead`, or any name under `[flight_types]` in the settings (`reserve`, `standby`, `sim`, `training`, or an airline preset's own, like `r2`). Non-flying kinds (reserve, standby, Kalitta's R2) are left out, because LogLink doesn't fill duty times.
 - `crew` roles match the `[crew]` tables in the settings: `captain`, `first_officer`, `relief`, `flight_attendant`. Several people in one role: separate with `;`.
-- Optional: `block`, `aircraft_type`, `tail`, `remarks`, `pairing`, plus any column name used by a `[[custom]]` entry.
+- Optional: `flown` (`Y` when `dep_time` and `arr_time` are times already flown; they go in Actual Out and In only), `block`, `aircraft_type`, `tail`, `remarks`, `pairing`, plus any column name used by a `[[custom]]` entry.
 - Leave out anything the document doesn't show. Never invent a time or a name.

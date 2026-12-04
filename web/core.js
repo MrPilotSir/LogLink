@@ -11,7 +11,7 @@
     myName: "",
     nameStyle: "name",          // name | name_id | id | none
     includeFAs: true,
-    includeDeadheads: true,     // deadhead legs as Positioning entries
+    includeDeadheads: false,    // deadhead legs as Positioning entries (off unless turned on)
     scheduledBlock: true,       // block -> LogTen Scheduled Total Time
     flightPrefix: "OO",         // SkyWest's airline code; "" for numbers only
     creditField: "",            // "" or flight_customTimeN
@@ -23,7 +23,7 @@
   };
   function extend(a, b) { var o = {}; Object.keys(a).forEach(function (k) { o[k] = a[k]; }); Object.keys(b).forEach(function (k) { o[k] = b[k]; }); return o; }
   var PRESETS = {
-    skywest: extend(BASE, { flightPrefix: "OO", timeMode: "local", aircraftTypes: DEFAULT_TYPES, includeDeadheads: false }),
+    skywest: extend(BASE, { flightPrefix: "OO", timeMode: "local", aircraftTypes: DEFAULT_TYPES }),
     generic: extend(BASE, { flightPrefix: "", timeMode: "auto", aircraftTypes: "" })
   };
   var DEFAULTS = PRESETS.skywest;
@@ -43,6 +43,7 @@
     fo: ["first officer", "fo"],
     fa: ["flight attendant", "flight attendants", "fa"],
     deadhead: ["deadhead", "dh", "dhd", "positioning"],
+    flown: ["flown", "actual times"],
     pairing: ["pairing", "trip", "trip id", "pairing id"]
   };
 
@@ -202,7 +203,8 @@
 
   // ------------------------------------------------------------ crew
   function splitPeople(cell) {
-    var p = String(cell || "").replace(/\s+/g, " ").trim();
+    // A * (first flight) or check mark (checked in) is not part of a name.
+    var p = String(cell || "").replace(/[*\u2713\u2714]/g, " ").replace(/\s+/g, " ").trim();
     if (!p) return [];
     var ids = [], m;
     ID_RE.lastIndex = 0;
@@ -277,6 +279,9 @@
     rows.slice(1).forEach(function (r) {
       if (isCancelled(get(r, "deadhead"))) { cancelled++; return; }
       var rawFlight = get(r, "flight").replace(/^\*+/, "");
+      // Y in Flown: Depart and Arrive were flown, so they go in Actual Out and In only.
+      var fv = String(get(r, "flown") || "").trim();
+      var flown = fv !== "" && !/^(n|no|o|false|0|-|none)$/i.test(fv);
       var dh = isDeadhead(get(r, "deadhead")) || /^DH\b/i.test(rawFlight);
       var flight = rawFlight.replace(/^DH\s*/i, "");
       // The key uses the number without the prefix, so switching the prefix
@@ -363,7 +368,7 @@
             });
           });
         }
-        if (s.scheduledBlock && block != null) e.flight_scheduledTotalTime = hmm(block);
+        if (s.scheduledBlock && block != null && !flown) e.flight_scheduledTotalTime = hmm(block);
         if (s.creditField) {
           var cr = parseDuration(get(r, "credit"));
           if (cr != null) e[s.creditField] = hmm(cr);
@@ -371,7 +376,7 @@
       }
       if (s.pairingField && pairing) e[s.pairingField] = pairing;
       e.flight_key = date + "_" + (keyFlight || (dh ? "DH" : "FLT")) + "_" + from + "-" + to;
-      legs.push({ e: e, dep: dep, arr: arr, depUtc: depUtc, arrUtc: arrUtc, utc: utc, crew: crewShown, pairing: pairing, deadhead: dh });
+      legs.push({ e: e, dep: dep, arr: arr, depUtc: depUtc, arrUtc: arrUtc, utc: utc, crew: crewShown, pairing: pairing, deadhead: dh, flown: flown });
     });
     if (cancelled) warnings.push(where + cancelled + (cancelled === 1 ? " cancelled deadhead was" : " cancelled deadheads were") + " left out. If you rode a different flight instead, add it in LogTen by hand.");
     if (skippedDh) warnings.push(where + skippedDh + (skippedDh === 1 ? " deadhead leg was" : " deadhead legs were") + " left out. Tick Include deadheads to add them as Positioning entries.");
@@ -430,8 +435,9 @@
     var localCount = 0;
     legs.forEach(function (l) {
       if (!l.utc) localCount++;
-      l.e.flight_scheduledDepartureTime = fmtDateTime(l.utc ? l.depUtc : l.dep);
-      l.e.flight_scheduledArrivalTime = fmtDateTime(l.utc ? l.arrUtc : l.arr);
+      var pre = l.flown ? "flight_actual" : "flight_scheduled";
+      l.e[pre + "DepartureTime"] = fmtDateTime(l.utc ? l.depUtc : l.dep);
+      l.e[pre + "ArrivalTime"] = fmtDateTime(l.utc ? l.arrUtc : l.arr);
       l.outText = fmtShort(l.utc ? l.depUtc : l.dep) + (l.utc ? "Z" : " local");
       l.inText = fmtShort(l.utc ? l.arrUtc : l.arr) + (l.utc ? "Z" : " local");
     });

@@ -37,7 +37,7 @@ can answer "all good" or fix one line. Ask only what applies:
 4. **Aircraft types:** "I'll log `CR9` as `CRJ9`. What does your LogTen call each type?" Show the whole map from `airline.toml` as one list so they can fix any line (for example `CRJ-900`).
 5. **Crew:** "Captain and First Officer go in PIC and SIC. Add flight attendants too?" (`[crew.flight_attendant] include = false` to leave them out.) "Names only, or name plus employee number?"
 6. **Custom fields** (optional, many pilots skip this): "Do you fill any LogTen custom fields from your schedule? For example the trip or pairing number in a custom note, or credit time in a custom time field. Tell me the field's name in LogTen and its number (Custom Note 1, Custom Time 2...). Not sure of the number? I can make a one-entry field finder link."
-7. **Deadheads** (only if the schedule has them): "Log deadheads as Positioning entries?" Sets `[import] include_deadheads`.
+7. **Deadheads:** off by default; don't ask. Turn them on only when the pilot asks to log them (`[import] include_deadheads = true`, as Positioning entries).
 
 Block time from the export goes in LogTen's Scheduled Total Time by default
 (`scheduled_block`); their real Total Time comes from the actual times they

@@ -27,7 +27,8 @@ a leg in more than one file is added once.
 pairing from SkedPlus+ (the Pairing Details page). Claude reads the flights
 off the picture, skips show, ready, reserve and standby rows, picks up the
 crew from the crew table, shows you what it read so you can check it, and
-then builds the link. A screenshot also shows your deadheads, which the CSV
+then builds the link. Bold (flown) times go in as Actual Out and In. For legs
+not flown yet, Claude asks whether to add them with their scheduled times. A screenshot also shows your deadheads, which the CSV
 leaves out; say if you want them logged as Positioning entries. A deadhead
 marked `CREWCXL` was cancelled, so it's left out. If you rode a different
 flight home instead, that flight isn't in SkedPlus+: add it in LogTen by

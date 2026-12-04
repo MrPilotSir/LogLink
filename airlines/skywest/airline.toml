@@ -22,7 +22,7 @@ strip_from_flight_number = "*"
 flight_number_prefix = "OO"
 pairing_from_filename = 'Trip_([A-Za-z0-9]+)_'
 # The CSV has no deadheads; a SkedPlus+ screenshot can. Setup asks.
-include_deadheads = false
+include_deadheads = false  # same as the default; turn on to log them
 
 [aircraft_types]
 # SkyWest exports CRJ, CR5, CR7, CR9 (and E75). The right-hand side is what

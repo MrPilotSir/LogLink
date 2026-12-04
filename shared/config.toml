@@ -66,8 +66,11 @@ key_template = "{prefix}{date}_{flight}_{from}-{to}"
 batch_size = 15
 
 # Log deadhead legs as Positioning entries (flight_types.deadhead).
-# false leaves them out.
-include_deadheads = true
+# Off unless the pilot turns it on: most pilots only log what they flew.
+include_deadheads = false
+
+# Duty times (on and off duty) are never filled. Reserve, standby and other
+# non-flying rows carry nothing else, so they are left out.
 
 # Put the tail number on deadhead legs too (usually not your aircraft).
 tail_on_deadheads = false
@@ -115,6 +118,9 @@ block         = ["Block", "Block Time", "Sched Block"]
 aircraft_type = ["A/C Type", "Aircraft Type", "AC Type", "Equipment", "Equip", "Type"]
 tail          = ["Tail", "Tail Number", "Registration", "Reg", "Ship", "Aircraft"]
 deadhead      = ["Deadhead", "DH", "Dhd", "Positioning"]
+# Y on a row: its Depart and Arrive are times already flown. They go in
+# Actual Out and In only, with no scheduled times.
+flown         = ["Flown", "Actual Times"]
 kind          = ["Duty Type", "Activity", "Leg Type"]
 pairing       = ["Pairing", "Trip", "Trip ID", "Pairing ID"]
 credit        = ["Credit", "Credit Time", "Pay"]
