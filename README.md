@@ -18,7 +18,7 @@ different. Download the zip for yours.
 
 | Airline | Schedule it reads | Skill |
 |---|---|---|
-| SkyWest | Trip and monthly CSV exports (HH:MM or decimal) | [README](airlines/skywest/README.md) · [download zip](dist/loglink-skywest.zip) · [no-AI web page](#dont-want-to-use-ai-use-the-web-page) |
+| SkyWest | Trip and monthly CSV exports (HH:MM or decimal), or a schedule screenshot | [README](airlines/skywest/README.md) · [download zip](dist/loglink-skywest.zip) · [no-AI web page](#dont-want-to-use-ai-use-the-web-page) |
 | Kalitta Air | CrewAccess Trip Information PDF | [README](airlines/kalitta/README.md) · [download zip](dist/loglink-kalitta.zip) |
 | Any other airline | Any CSV with one row per leg | [README](airlines/generic/README.md) · [download zip](dist/loglink-generic.zip) · [no-AI web page](#dont-want-to-use-ai-use-the-web-page) |
 

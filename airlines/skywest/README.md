@@ -23,6 +23,12 @@ a leg in more than one file is added once.
 
 <!-- PHOTO: docs/images/skywest-export.png (where to export the trip CSV) -->
 
+**Only have a screenshot?** You can also send Claude a screenshot of your
+schedule from Sched Plus. Claude reads the legs off the picture, shows you
+what it read so you can check it, and then builds the link. The CSV is more
+reliable, because nothing has to be read off an image, so use it when you
+can. (Screenshot support is new and not tested on many schedules yet.)
+
 ## What it does with it
 
 - **Times:** reads them as airport local time and converts them to Zulu for LogTen.

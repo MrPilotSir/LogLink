@@ -1,6 +1,6 @@
 ---
 name: loglink-skywest
-description: Turn SkyWest trip or monthly schedule CSVs into logten:// links that load the legs into LogTen Pilot Logbook. Use when a SkyWest pilot shares a trip, pairing or monthly CSV for LogTen.
+description: Turn SkyWest trip or monthly schedule CSVs, or a screenshot of the schedule, into logten:// links for LogTen Pilot Logbook. Use when a SkyWest pilot shares a trip, month or schedule screenshot.
 ---
 
 # LogLink for SkyWest
@@ -41,5 +41,24 @@ Good first-setup questions for SkyWest pilots: their employee number (to keep
 them out of the crew list), OO1234 or 1234, what their LogTen calls each CRJ,
 whether to add flight attendants, and whether they want the pairing number
 in a custom note.
+
+## A screenshot instead of a CSV (untested)
+
+Pilots may send a screenshot of their schedule from Sched Plus instead of
+the CSV. It shows the same information as the CSV, just laid out on screen.
+This path hasn't been tested against real screenshots yet, so be careful:
+
+1. Read every leg off the image into the CSV columns above, in order:
+   Flight, Date, A/C Type, Tail, Origin, Dest, Depart, Arrive, Block, and
+   the crew if shown. Leave a cell blank when it isn't on the screen; never
+   guess a tail, a time or a name. Times are local, as in the CSV.
+2. If the screenshot doesn't show the year, or a leg's date isn't clear, ask.
+3. Show the pilot what you read as a short table (date, flight, route, out,
+   in, block) and ask them to check it before you build anything. Digits
+   like 1 and 7 or 3 and 8 are easy to misread, and a wrong time lands in
+   their logbook.
+4. Once they confirm, write those rows to a CSV with the header above and
+   run `scripts/build_links.py` on it as usual. Never hand-encode a link.
+5. Mention once that the CSV export is more reliable when they can get it.
 
 Then follow `reference/workflow.md`.
