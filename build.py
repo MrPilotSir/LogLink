@@ -83,6 +83,8 @@ def build(airline: str) -> Path:
         else:
             shutil.copy2(item, out / item.name)
 
+    # GPL-3.0: every copy carries the licence text.
+    shutil.copy2(ROOT / "LICENSE", out / "LICENSE")
     check_skill_md(out / "SKILL.md", skill)
 
     zip_path = DIST / f"{skill}.zip"
