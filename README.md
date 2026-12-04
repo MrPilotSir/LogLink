@@ -374,4 +374,16 @@ check imported flights against your own records.
 
 ## License
 
-[MIT](LICENSE)
+Copyright (C) 2026 MrPilotSir
+
+LogLink is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version. It comes with no warranty. The full text is in [LICENSE](LICENSE)
+(GPL-3.0).
+
+In plain words: use it, share it and change it freely. If you share a changed
+version, share its source under the same licence.
+
+The bundled airport data ([mwgg/Airports](https://github.com/mwgg/Airports))
+stays under its own MIT licence; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

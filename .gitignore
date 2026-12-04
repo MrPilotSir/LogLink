@@ -8,8 +8,21 @@ Schedule_*.csv
 !airlines/*/examples/Trip_*.csv
 !airlines/*/examples/Schedule_*.csv
 *.pdf
+*.xlsx
+# Schedule screenshots can show real names; keep them out
+skedplus*.png
+Screenshot*.png
+
+# Secrets and local tools
+.env
+*.log
+node_modules/
 
 # Python and OS clutter
 __pycache__/
 *.pyc
 .DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
